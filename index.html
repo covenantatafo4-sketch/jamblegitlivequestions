@@ -1,0 +1,852 @@
+<div class="header">
+  <img class="logo" src="https://i.imgur.com/OMZ5hvS.jpeg" alt="Logo">
+</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAMB 2026 Question Bank</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00c853;
+    --dark: #0a0f0a;
+    --card: #111811;
+    --border: #1e2e1e;
+    --muted: #4a6b4a;
+    --text: #d4e8d4;
+    --accent: #39ff14;
+    --wrong: #ff4444;
+    --correct: #00e676;
+    --yellow: #ffd600;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,200,83,0.12) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(0,200,83,0.04) 60px),
+      repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(0,200,83,0.04) 60px);
+  }
+  header {
+    text-align: center;
+    padding: 3rem 1.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(57,255,20,0.1);
+    border: 1px solid rgba(57,255,20,0.3);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    font-weight: 300;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 1.5rem;
+    justify-content: center;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .tab-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.5rem 1.1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tab-btn:hover { border-color: var(--muted); color: var(--text); }
+  .tab-btn.active {
+    background: rgba(57,255,20,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 0 1.5rem 1.5rem;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem 1.2rem;
+    text-align: center;
+    min-width: 90px;
+  }
+  .stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .stat-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  #score-num { color: var(--accent); }
+
+  .questions-container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 1.2rem 4rem;
+  }
+  .subject-section { display: none; }
+  .subject-section.visible { display: block; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2rem 0 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .tag-science { background: rgba(0,200,83,0.15); color: #00c853; border: 1px solid rgba(0,200,83,0.3); }
+  .tag-arts { background: rgba(255,214,0,0.15); color: var(--yellow); border: 1px solid rgba(255,214,0,0.3); }
+  .tag-social { background: rgba(64,196,255,0.15); color: #40c4ff; border: 1px solid rgba(64,196,255,0.3); }
+  .tag-english { background: rgba(206,147,216,0.15); color: #ce93d8; border: 1px solid rgba(206,147,216,0.3); }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.4rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .question-card:hover { border-color: var(--muted); }
+  .question-card.answered-correct { border-color: var(--correct); background: rgba(0,230,118,0.04); }
+  .question-card.answered-wrong { border-color: var(--wrong); background: rgba(255,68,68,0.04); }
+
+  .q-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.6rem;
+  }
+  .q-text {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--text);
+    font-weight: 400;
+    margin-bottom: 1rem;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  @media(max-width: 500px) { .options { grid-template-columns: 1fr; } }
+  .option-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.8rem;
+    padding: 0.6rem 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--muted);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+  }
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: rgba(0,230,118,0.12);
+    color: var(--correct);
+    font-weight: 600;
+  }
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(255,68,68,0.1);
+    color: var(--wrong);
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .result-badge {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .result-badge.show { opacity: 1; }
+  .result-badge.correct-badge { background: rgba(0,230,118,0.15); color: var(--correct); border: 1px solid var(--correct); }
+  .result-badge.wrong-badge { background: rgba(255,68,68,0.15); color: var(--wrong); border: 1px solid var(--wrong); }
+
+  .explanation {
+    margin-top: 0.9rem;
+    padding: 0.8rem;
+    background: rgba(57,255,20,0.04);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 5px 5px 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.6;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--text); }
+
+  .reset-btn {
+    display: block;
+    margin: 2rem auto;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.7rem 2rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { background: rgba(57,255,20,0.1); }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #00c853);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">JAMB UTME 2026 · Question Bank</div>
+  <h1>100 <span>Likely Questions</span></h1>
+  <p class="subtitle">Science · Arts · Social Science · Use of English — Based on Official 2026 Syllabus</p>
+</header>
+
+<div class="controls">
+  <button class="tab-btn active" onclick="showSection('all')">All Subjects</button>
+  <button class="tab-btn" onclick="showSection('english')">Use of English</button>
+  <button class="tab-btn" onclick="showSection('maths')">Mathematics</button>
+  <button class="tab-btn" onclick="showSection('physics')">Physics</button>
+  <button class="tab-btn" onclick="showSection('chemistry')">Chemistry</button>
+  <button class="tab-btn" onclick="showSection('biology')">Biology</button>
+  <button class="tab-btn" onclick="showSection('literature')">Literature</button>
+  <button class="tab-btn" onclick="showSection('government')">Government</button>
+  <button class="tab-btn" onclick="showSection('economics')">Economics</button>
+  <button class="tab-btn" onclick="showSection('commerce')">Commerce</button>
+  <button class="tab-btn" onclick="showSection('geog')">Geography</button>
+  <button class="tab-btn" onclick="showSection('crs')">CRS/IRS</button>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num" id="total-num">100</div><div class="stat-label">Questions</div></div>
+  <div class="stat"><div class="stat-num" id="answered-num">0</div><div class="stat-label">Answered</div></div>
+  <div class="stat"><div class="stat-num" id="score-num">0</div><div class="stat-label">Correct</div></div>
+  <div class="stat"><div class="stat-num" id="pct-num">0%</div><div class="stat-label">Score</div></div>
+</div>
+<div style="max-width:820px;margin:0 auto;padding:0 1.2rem;">
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+</div>
+
+<div class="questions-container" id="qcontainer"></div>
+
+<script>
+const qData = [
+  // ======== USE OF ENGLISH (15 questions) ========
+  { id:1, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'Choose the word that is nearest in meaning to the underlined word: The politician made an AMBIGUOUS statement that confused everyone.',
+    opts:['A. Clear','B. Vague','C. Strong','D. Lengthy'], ans:1,
+    exp:'Ambiguous means unclear or having more than one possible meaning — closest synonym is vague.' },
+  { id:2, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'Identify the correct sentence below:',
+    opts:['A. Neither the students nor the teacher are ready','B. Either the boys or the girl are coming','C. Neither the teacher nor the students are ready','D. Either John or Mary are wrong'], ans:2,
+    exp:'With "neither...nor", the verb agrees with the subject closest to it. "students" (plural) → "are ready" — option C is correct.' },
+  { id:3, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'The word "CAPITULATE" most nearly means:',
+    opts:['A. Surrender','B. Expand','C. Punish','D. Celebrate'], ans:0,
+    exp:'To capitulate means to cease resisting; to surrender or yield.' },
+  { id:4, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'Which phoneme is the odd one out in terms of vowel sound? beat, feat, meat, __?__',
+    opts:['A. seat','B. great','C. heat','D. treat'], ans:1,
+    exp:'"Great" is pronounced /eɪ/ while the others all carry the /iː/ vowel sound.' },
+  { id:5, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'Fill in the gap: She was ______ to the demands of her creditors.',
+    opts:['A. indebted','B. indifferent','C. insensitive','D. immune'], ans:1,
+    exp:'"Indifferent to" something means unconcerned or not caring about it.' },
+  { id:6, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'Choose the option that best explains the expression: "He bit more than he could chew."',
+    opts:['A. He ate too fast','B. He undertook more than he could handle','C. He was greedy with food','D. He lost his appetite'], ans:1,
+    exp:'The idiom means someone attempted a task beyond their ability or capacity.' },
+  { id:7, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'In which of the following does the underlined word function as an adverb? ',
+    opts:['A. The FAST car zoomed past','B. She runs FAST','C. FAST is a spiritual exercise','D. A FAST runner won the race'], ans:1,
+    exp:'In "She runs fast", "fast" modifies the verb "runs", making it an adverb.' },
+  { id:8, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'The stress pattern in the word "photograph" (noun) falls on:',
+    opts:['A. PHO-to-graph','B. pho-TO-graph','C. pho-to-GRAPH','D. pho-TO-GRAPH'], ans:0,
+    exp:'As a noun, "photograph" is stressed on the first syllable: PHO-to-graph.' },
+  { id:9, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'Choose the grammatically correct sentence:',
+    opts:['A. He is one of the student that passed','B. He is one of the students who passed','C. He is one of those students that has passed','D. He is one of the students which passed'], ans:1,
+    exp:'"One of the students who passed" — use "who" for people and "students" (plural) after "one of the".' },
+  { id:10, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'Identify the figure of speech: "The wind howled through the night."',
+    opts:['A. Simile','B. Metaphor','C. Personification','D. Hyperbole'], ans:2,
+    exp:'Attributing the human action of "howling" to the wind is personification.' },
+  { id:11, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'Choose the antonym of LOQUACIOUS:',
+    opts:['A. Talkative','B. Taciturn','C. Verbose','D. Eloquent'], ans:1,
+    exp:'Loquacious means very talkative; its antonym is taciturn — saying very little.' },
+  { id:12, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'"The Lekki Headmaster" (JAMB 2026 novel) is written by:',
+    opts:['A. Chinua Achebe','B. Wole Soyinka','C. Cyprian Ekwensi','D. Chukwuemeka Ike'], ans:3,
+    exp:'The JAMB-approved novel for 2026 "The Lekki Headmaster" is by Chukwuemeka Ike.' },
+  { id:13, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'Which sentence uses a gerund?',
+    opts:['A. She is singing','B. Singing is her hobby','C. She sang a song','D. She will sing tomorrow'], ans:1,
+    exp:'A gerund is a verb form used as a noun. "Singing is her hobby" — "singing" is the subject (noun).' },
+  { id:14, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'Choose the correctly punctuated sentence:',
+    opts:["A. John's book, which is red is on the table","B. John's book which is red, is on the table","C. John's book, which is red, is on the table","D. Johns book, which is red, is on the table"], ans:2,
+    exp:'Non-restrictive relative clauses must be enclosed in commas, and possessives need an apostrophe.' },
+  { id:15, section:'english', subj:'Use of English', tag:'tag-english',
+    q:'The sentence "Without your help, I could not have succeeded" is a:',
+    opts:['A. Simple sentence','B. Compound sentence','C. Complex sentence','D. Compound-complex sentence'], ans:2,
+    exp:'It has an independent clause and a dependent (conditional) clause — making it a complex sentence.' },
+
+  // ======== MATHEMATICS (10 questions) ========
+  { id:16, section:'maths', subj:'Mathematics', tag:'tag-science',
+    q:'Simplify: log₂8 + log₂4',
+    opts:['A. 3','B. 4','C. 5','D. 6'], ans:2,
+    exp:'log₂8 = 3 (since 2³=8); log₂4 = 2 (since 2²=4). Sum = 5.' },
+  { id:17, section:'maths', subj:'Mathematics', tag:'tag-science',
+    q:'If 2x − 3 = 7, find x.',
+    opts:['A. 2','B. 4','C. 5','D. 6'], ans:2,
+    exp:'2x = 10, so x = 5.' },
+  { id:18, section:'maths', subj:'Mathematics', tag:'tag-science',
+    q:'Find the sum of the first 10 terms of the arithmetic sequence 2, 5, 8, ...',
+    opts:['A. 140','B. 145','C. 150','D. 155'], ans:1,
+    exp:'a=2, d=3. Sₙ = n/2[2a+(n-1)d] = 10/2[4+27] = 5×31 = 155. Answer: D.' },
+  { id:19, section:'maths', subj:'Mathematics', tag:'tag-science',
+    q:'The area of a circle with diameter 14 cm is (take π = 22/7):',
+    opts:['A. 44 cm²','B. 88 cm²','C. 154 cm²','D. 616 cm²'], ans:2,
+    exp:'r = 7 cm. Area = πr² = (22/7)×49 = 154 cm².' },
+  { id:20, section:'maths', subj:'Mathematics', tag:'tag-science',
+    q:'Factorise completely: x² − 5x + 6',
+    opts:['A. (x+2)(x+3)','B. (x−2)(x−3)','C. (x+2)(x−3)','D. (x−1)(x−6)'], ans:1,
+    exp:'Find two numbers that multiply to 6 and add to −5: −2 and −3. So (x−2)(x−3).' },
+  { id:21, section:'maths', subj:'Mathematics', tag:'tag-science',
+    q:'What is the gradient of the line passing through (1, 2) and (3, 8)?',
+    opts:['A. 2','B. 3','C. 4','D. 5'], ans:1,
+    exp:'Gradient = (8−2)/(3−1) = 6/2 = 3.' },
+  { id:22, section:'maths', subj:'Mathematics', tag:'tag-science',
+    q:'Convert 0.375 to a fraction in its lowest terms.',
+    opts:['A. 1/4','B. 3/8','C. 2/5','D. 5/12'], ans:1,
+    exp:'0.375 = 375/1000 = 3/8.' },
+  { id:23, section:'maths', subj:'Mathematics', tag:'tag-science',
+    q:'If a die is rolled once, what is the probability of getting an even number?',
+    opts:['A. 1/6','B. 1/3','C. 1/2','D. 2/3'], ans:2,
+    exp:'Even numbers on a die: 2, 4, 6 → 3 outcomes out of 6. P = 3/6 = 1/2.' },
+  { id:24, section:'maths', subj:'Mathematics', tag:'tag-science',
+    q:'Evaluate: (²⁷/⁸)^(−²/³)',
+    opts:['A. 4/9','B. 9/4','C. 2/3','D. 3/2'], ans:0,
+    exp:'(27/8)^(2/3) = (∛27/∛8)² = (3/2)² = 9/4. Negative exponent = reciprocal = 4/9.' },
+  { id:25, section:'maths', subj:'Mathematics', tag:'tag-science',
+    q:'A bag contains 4 red and 6 blue balls. Two balls are drawn at random. What is the probability both are red?',
+    opts:['A. 2/15','B. 1/5','C. 4/15','D. 2/5'], ans:0,
+    exp:'P = C(4,2)/C(10,2) = 6/45 = 2/15.' },
+
+  // ======== PHYSICS (15 questions) ========
+  { id:26, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'A stone is thrown vertically upward with initial velocity 20 m/s. What is the maximum height reached? (g = 10 m/s²)',
+    opts:['A. 10 m','B. 20 m','C. 40 m','D. 80 m'], ans:1,
+    exp:'H = v²/2g = 400/20 = 20 m.' },
+  { id:27, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'Which of the following is a vector quantity?',
+    opts:['A. Temperature','B. Mass','C. Momentum','D. Speed'], ans:2,
+    exp:'Momentum (mv) has both magnitude and direction — it is a vector.' },
+  { id:28, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'An object of mass 2 kg moves with velocity 3 m/s. Its kinetic energy is:',
+    opts:['A. 3 J','B. 6 J','C. 9 J','D. 12 J'], ans:2,
+    exp:'KE = ½mv² = ½×2×9 = 9 J.' },
+  { id:29, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'The SI unit of pressure is:',
+    opts:['A. Newton','B. Pascal','C. Joule','D. Watt'], ans:1,
+    exp:'Pressure = Force/Area, measured in Pascals (Pa = N/m²).' },
+  { id:30, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'Which of the following best describes the photoelectric effect?',
+    opts:['A. Emission of electrons when light hits a metal surface','B. Bending of light around an obstacle','C. Transfer of heat by radiation','D. Interference of light waves'], ans:0,
+    exp:'The photoelectric effect is the ejection of electrons from a metal surface when light of sufficient frequency hits it.' },
+  { id:31, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'What type of wave is a sound wave?',
+    opts:['A. Transverse','B. Electromagnetic','C. Longitudinal','D. Stationary'], ans:2,
+    exp:'Sound travels as a longitudinal wave — compressions and rarefactions in the direction of propagation.' },
+  { id:32, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'The half-life of a radioactive substance is 20 years. What fraction remains after 60 years?',
+    opts:['A. 1/2','B. 1/4','C. 1/6','D. 1/8'], ans:3,
+    exp:'60 years = 3 half-lives. Fraction = (1/2)³ = 1/8.' },
+  { id:33, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'Ohm\'s Law states that, at constant temperature, the current through a conductor is:',
+    opts:['A. Inversely proportional to the resistance','B. Directly proportional to resistance','C. Independent of voltage','D. Equal to the EMF'], ans:0,
+    exp:'V = IR, so I = V/R. At constant V, I ∝ 1/R — inversely proportional to resistance.' },
+  { id:34, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'A lens with a focal length of 10 cm forms an image. What is the power of the lens?',
+    opts:['A. 10 D','B. 0.1 D','C. 100 D','D. 1 D'], ans:0,
+    exp:'Power = 1/f (in metres) = 1/0.1 = 10 dioptres.' },
+  { id:35, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'The speed of light in a vacuum is approximately:',
+    opts:['A. 3 × 10⁶ m/s','B. 3 × 10⁸ m/s','C. 3 × 10¹⁰ m/s','D. 3 × 10⁴ m/s'], ans:1,
+    exp:'c ≈ 3 × 10⁸ m/s in vacuum.' },
+  { id:36, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'When two resistors of 4Ω and 6Ω are connected in parallel, the equivalent resistance is:',
+    opts:['A. 10 Ω','B. 2.4 Ω','C. 5 Ω','D. 1.67 Ω'], ans:1,
+    exp:'1/R = 1/4 + 1/6 = 3/12 + 2/12 = 5/12 → R = 12/5 = 2.4 Ω.' },
+  { id:37, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'The phenomenon of total internal reflection occurs when:',
+    opts:['A. Light passes from less dense to more dense medium','B. Angle of incidence exceeds the critical angle inside a denser medium','C. Light is completely absorbed','D. Frequency of light increases'], ans:1,
+    exp:'TIR occurs when light in a denser medium hits the boundary at an angle greater than the critical angle.' },
+  { id:38, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'Which of the following is NOT an example of simple harmonic motion?',
+    opts:['A. A simple pendulum swinging','B. Motion of a mass on a spring','C. A ball rolling down a hill','D. Vibration of a tuning fork'], ans:2,
+    exp:'A ball rolling down a hill undergoes uniformly accelerated motion, not SHM.' },
+  { id:39, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'An alpha particle consists of:',
+    opts:['A. 2 protons and 2 neutrons','B. 1 proton and 1 electron','C. 2 electrons','D. 2 neutrons only'], ans:0,
+    exp:'An alpha (α) particle is identical to a helium-4 nucleus: 2 protons + 2 neutrons.' },
+  { id:40, section:'physics', subj:'Physics', tag:'tag-science',
+    q:'The Charles\'s Law equation relating volume and temperature is:',
+    opts:['A. V₁T₂ = V₂T₁','B. V₁/T₁ = V₂/T₂','C. P₁V₁ = P₂V₂','D. V₁P₁/T₁ = V₂P₂/T₂'], ans:1,
+    exp:'Charles\'s Law: V/T = constant (at constant pressure), so V₁/T₁ = V₂/T₂.' },
+
+  // ======== CHEMISTRY (15 questions) ========
+  { id:41, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'What is the molar mass of H₂SO₄?',
+    opts:['A. 49 g/mol','B. 96 g/mol','C. 98 g/mol','D. 100 g/mol'], ans:2,
+    exp:'H₂SO₄: 2(1)+32+4(16) = 2+32+64 = 98 g/mol.' },
+  { id:42, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'Which of the following is a strong acid?',
+    opts:['A. Ethanoic acid','B. Carbonic acid','C. Hydrochloric acid','D. Citric acid'], ans:2,
+    exp:'HCl completely dissociates in water — it is a strong acid.' },
+  { id:43, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'The process by which a solid changes directly to gas without passing through the liquid state is:',
+    opts:['A. Evaporation','B. Condensation','C. Sublimation','D. Melting'], ans:2,
+    exp:'Sublimation is the direct solid → gas phase transition (e.g., dry ice, iodine).' },
+  { id:44, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'The atomic number of chlorine is 17. What is its electronic configuration?',
+    opts:['A. 2,8,7','B. 2,8,8','C. 2,7,8','D. 2,8,5'], ans:0,
+    exp:'Cl (17) fills shells: 2, 8, 7.' },
+  { id:45, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'In the reaction Zn + CuSO₄ → ZnSO₄ + Cu, zinc:',
+    opts:['A. Is reduced','B. Acts as an oxidizing agent','C. Is oxidized','D. Is a catalyst'], ans:2,
+    exp:'Zinc loses electrons (Zn → Zn²⁺) — it is oxidized. Zinc is the reducing agent.' },
+  { id:46, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'Which gas is produced when dilute HCl reacts with marble chips (CaCO₃)?',
+    opts:['A. Hydrogen','B. Oxygen','C. Carbon dioxide','D. Chlorine'], ans:2,
+    exp:'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂. Carbon dioxide is produced.' },
+  { id:47, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'The IUPAC name for CH₃-CH₂-OH is:',
+    opts:['A. Methanol','B. Propanol','C. Ethanol','D. Butanol'], ans:2,
+    exp:'CH₃CH₂OH has 2 carbons with an −OH group: ethanol.' },
+  { id:48, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'Hess\'s Law states that:',
+    opts:['A. Energy cannot be created or destroyed','B. Enthalpy change is independent of the route taken','C. Equilibrium is reached when forward = backward rate','D. Rate increases with temperature'], ans:1,
+    exp:'Hess\'s Law: total enthalpy change for a reaction is independent of the pathway taken.' },
+  { id:49, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'What is the pH of a neutral solution at 25°C?',
+    opts:['A. 0','B. 7','C. 10','D. 14'], ans:1,
+    exp:'At 25°C, [H⁺] = [OH⁻] = 10⁻⁷ mol/L, giving pH = 7 (neutral).' },
+  { id:50, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'Petroleum is separated into fractions by the process of:',
+    opts:['A. Chromatography','B. Filtration','C. Fractional distillation','D. Crystallization'], ans:2,
+    exp:'The refinery process uses fractional distillation based on different boiling points of petroleum components.' },
+  { id:51, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'An electrolyte is a substance that:',
+    opts:['A. Conducts electricity in solid state','B. Conducts electricity only when melted or dissolved','C. Does not conduct electricity at all','D. Produces hydrogen gas in solution'], ans:1,
+    exp:'Electrolytes conduct electricity in molten or aqueous form due to free-moving ions.' },
+  { id:52, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'Which of the following is a homogeneous mixture?',
+    opts:['A. Sand and water','B. Salt and pepper','C. Salt solution','D. Oil and water'], ans:2,
+    exp:'A salt solution is uniform throughout — a homogeneous mixture (solution).' },
+  { id:53, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'What is the bond angle in a tetrahedral molecule like CH₄?',
+    opts:['A. 90°','B. 109.5°','C. 120°','D. 180°'], ans:1,
+    exp:'Methane (CH₄) has a tetrahedral geometry with bond angles of approximately 109.5°.' },
+  { id:54, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'Which metal is liquid at room temperature?',
+    opts:['A. Sodium','B. Lead','C. Mercury','D. Bromine'], ans:2,
+    exp:'Mercury (Hg) is the only metal that is liquid at room temperature.' },
+  { id:55, section:'chemistry', subj:'Chemistry', tag:'tag-science',
+    q:'The law of conservation of mass states:',
+    opts:['A. Mass can be created','B. Mass of products equals mass of reactants','C. Atoms split during reactions','D. Electrons are lost in all reactions'], ans:1,
+    exp:'In a chemical reaction, the total mass of reactants equals the total mass of products.' },
+
+  // ======== BIOLOGY (10 questions) ========
+  { id:56, section:'biology', subj:'Biology', tag:'tag-science',
+    q:'Which organelle is known as the "powerhouse of the cell"?',
+    opts:['A. Nucleus','B. Ribosome','C. Mitochondria','D. Golgi body'], ans:2,
+    exp:'Mitochondria produce ATP through cellular respiration — earning the "powerhouse" title.' },
+  { id:57, section:'biology', subj:'Biology', tag:'tag-science',
+    q:'Photosynthesis occurs in which part of the plant cell?',
+    opts:['A. Mitochondria','B. Vacuole','C. Chloroplast','D. Nucleus'], ans:2,
+    exp:'Chloroplasts contain chlorophyll and are the sites of photosynthesis.' },
+  { id:58, section:'biology', subj:'Biology', tag:'tag-science',
+    q:'The basic unit of heredity is the:',
+    opts:['A. Chromosome','B. Gene','C. DNA','D. Allele'], ans:1,
+    exp:'A gene is a specific sequence of DNA that codes for a protein and is the unit of heredity.' },
+  { id:59, section:'biology', subj:'Biology', tag:'tag-science',
+    q:'In a food chain, the organisms that convert solar energy to chemical energy are:',
+    opts:['A. Primary consumers','B. Secondary consumers','C. Producers','D. Decomposers'], ans:2,
+    exp:'Producers (plants/algae) use photosynthesis to convert solar energy to chemical energy.' },
+  { id:60, section:'biology', subj:'Biology', tag:'tag-science',
+    q:'What type of blood cells fight infection?',
+    opts:['A. Erythrocytes','B. Thrombocytes','C. Platelets','D. Leukocytes'], ans:3,
+    exp:'Leukocytes (white blood cells) are part of the immune system and fight infection.' },
+  { id:61, section:'biology', subj:'Biology', tag:'tag-science',
+    q:'Which process describes the movement of water across a semi-permeable membrane from a region of high water potential to low water potential?',
+    opts:['A. Active transport','B. Osmosis','C. Diffusion','D. Facilitated diffusion'], ans:1,
+    exp:'Osmosis is the movement of water across a selectively permeable membrane down a water potential gradient.' },
+  { id:62, section:'biology', subj:'Biology', tag:'tag-science',
+    q:'In genetics, an organism with two identical alleles for a trait is called:',
+    opts:['A. Heterozygous','B. Recessive','C. Homozygous','D. Dominant'], ans:2,
+    exp:'Homozygous = two identical alleles (e.g., AA or aa) for a particular gene.' },
+  { id:63, section:'biology', subj:'Biology', tag:'tag-science',
+    q:'The process by which plants lose water vapour through their leaves is:',
+    opts:['A. Respiration','B. Transpiration','C. Photosynthesis','D. Guttation'], ans:1,
+    exp:'Transpiration is the evaporation of water from plant surfaces, mainly through stomata.' },
+  { id:64, section:'biology', subj:'Biology', tag:'tag-science',
+    q:'What is the role of enzymes in biological reactions?',
+    opts:['A. Provide energy','B. Act as catalysts, lowering activation energy','C. Supply raw materials','D. Transport oxygen'], ans:1,
+    exp:'Enzymes are biological catalysts that speed up reactions by lowering the activation energy.' },
+  { id:65, section:'biology', subj:'Biology', tag:'tag-science',
+    q:'Which of the following is a characteristic of living organisms?',
+    opts:['A. They are always in motion','B. They all have chlorophyll','C. They respond to stimuli','D. They are all multicellular'], ans:2,
+    exp:'Response to stimuli (irritability) is one of the seven characteristics of living things.' },
+
+  // ======== LITERATURE IN ENGLISH (10 questions) ========
+  { id:66, section:'literature', subj:'Literature in English', tag:'tag-arts',
+    q:'"Things Fall Apart" by Chinua Achebe explores the theme of:',
+    opts:['A. Independence struggle','B. Clash of cultures and colonialism','C. Romantic love in Africa','D. Political corruption'], ans:1,
+    exp:'The novel centres on cultural collision between traditional Igbo society and British colonialism.' },
+  { id:67, section:'literature', subj:'Literature in English', tag:'tag-arts',
+    q:'The term "denouement" in drama refers to:',
+    opts:['A. The climax of the play','B. The resolution or outcome after the climax','C. The opening scene','D. A comic interlude'], ans:1,
+    exp:'Denouement is the final outcome or resolution following the climax of a play or story.' },
+  { id:68, section:'literature', subj:'Literature in English', tag:'tag-arts',
+    q:'A poem written in mourning for someone who has died is called:',
+    opts:['A. Sonnet','B. Ode','C. Elegy','D. Epic'], ans:2,
+    exp:'An elegy is a mournful poem lamenting the loss of someone.' },
+  { id:69, section:'literature', subj:'Literature in English', tag:'tag-arts',
+    q:'Which literary device is used in: "He is a lion in battle"?',
+    opts:['A. Simile','B. Metaphor','C. Alliteration','D. Personification'], ans:1,
+    exp:'"He is a lion" is a direct comparison without "like" or "as" — a metaphor.' },
+  { id:70, section:'literature', subj:'Literature in English', tag:'tag-arts',
+    q:'Wole Soyinka was awarded the Nobel Prize in Literature in:',
+    opts:['A. 1980','B. 1983','C. 1986','D. 1990'], ans:2,
+    exp:'Wole Soyinka became the first African Nobel Laureate in Literature in 1986.' },
+  { id:71, section:'literature', subj:'Literature in English', tag:'tag-arts',
+    q:'In prose fiction, the narrator who is also a character within the story uses which point of view?',
+    opts:['A. Third person omniscient','B. Third person limited','C. First person','D. Second person'], ans:2,
+    exp:'First person narration uses "I" — the narrator is a character participating in events.' },
+  { id:72, section:'literature', subj:'Literature in English', tag:'tag-arts',
+    q:'The repetition of consonant sounds at the beginning of closely connected words is called:',
+    opts:['A. Assonance','B. Onomatopoeia','C. Alliteration','D. Rhyme'], ans:2,
+    exp:'Alliteration: repetition of initial consonant sounds, e.g., "Peter Piper picked..."' },
+  { id:73, section:'literature', subj:'Literature in English', tag:'tag-arts',
+    q:'"Hamlet" by Shakespeare belongs to which genre?',
+    opts:['A. Comedy','B. Historical play','C. Romance','D. Tragedy'], ans:3,
+    exp:'Hamlet is one of Shakespeare\'s four great tragedies, ending with the protagonist\'s death.' },
+  { id:74, section:'literature', subj:'Literature in English', tag:'tag-arts',
+    q:'The main character of a story around whom the plot revolves is the:',
+    opts:['A. Antagonist','B. Protagonist','C. Narrator','D. Foil'], ans:1,
+    exp:'The protagonist is the central character — the hero or main figure in the narrative.' },
+  { id:75, section:'literature', subj:'Literature in English', tag:'tag-arts',
+    q:'Which of the following is an example of dramatic irony?',
+    opts:['A. A character saying the opposite of what they mean','B. The audience knows something a character does not','C. Using exaggeration for comic effect','D. A figure of speech involving contradiction'], ans:1,
+    exp:'Dramatic irony occurs when the audience has information that one or more characters lack.' },
+
+  // ======== GOVERNMENT (10 questions) ========
+  { id:76, section:'government', subj:'Government', tag:'tag-social',
+    q:'Which arm of government makes the laws in Nigeria?',
+    opts:['A. Executive','B. Judiciary','C. Legislature','D. Civil Service'], ans:2,
+    exp:'The Legislature (National Assembly) is responsible for making laws in Nigeria.' },
+  { id:77, section:'government', subj:'Government', tag:'tag-social',
+    q:'Federalism is a system where:',
+    opts:['A. A single central government rules','B. Power is divided between central and regional governments','C. Military controls all governance','D. The president has unlimited power'], ans:1,
+    exp:'In federalism, sovereignty is constitutionally divided between a central government and constituent political units.' },
+  { id:78, section:'government', subj:'Government', tag:'tag-social',
+    q:'Nigeria became a republic in:',
+    opts:['A. 1960','B. 1963','C. 1966','D. 1979'], ans:1,
+    exp:'Nigeria gained independence in 1960 and became a republic on October 1, 1963.' },
+  { id:79, section:'government', subj:'Government', tag:'tag-social',
+    q:'The concept of separation of powers is associated with:',
+    opts:['A. Karl Marx','B. John Locke','C. Montesquieu','D. Jean-Jacques Rousseau'], ans:2,
+    exp:'Montesquieu (French political philosopher) articulated the doctrine of separation of powers in "The Spirit of the Laws" (1748).' },
+  { id:80, section:'government', subj:'Government', tag:'tag-social',
+    q:'Which of the following is NOT a function of political parties?',
+    opts:['A. Recruiting leaders','B. Mobilising citizens','C. Making judicial decisions','D. Formulating government policies'], ans:2,
+    exp:'Making judicial decisions is the function of the judiciary, not political parties.' },
+  { id:81, section:'government', subj:'Government', tag:'tag-social',
+    q:'The United Nations Organisation was established in:',
+    opts:['A. 1939','B. 1943','C. 1945','D. 1948'], ans:2,
+    exp:'The UN was officially established on 24 October 1945 after WWII.' },
+  { id:82, section:'government', subj:'Government', tag:'tag-social',
+    q:'In a presidential system, the executive is:',
+    opts:['A. Responsible to the legislature','B. Appointed by the judiciary','C. Elected separately from the legislature','D. A part of the legislature'], ans:2,
+    exp:'In presidentialism, the president is directly elected and independent of the legislature.' },
+  { id:83, section:'government', subj:'Government', tag:'tag-social',
+    q:'Sovereignty means:',
+    opts:['A. The constitution of a state','B. Supreme authority of a state','C. Military power','D. Foreign policy of a state'], ans:1,
+    exp:'Sovereignty refers to the full and supreme authority over a territory.' },
+  { id:84, section:'government', subj:'Government', tag:'tag-social',
+    q:'The ECOWAS was established in:',
+    opts:['A. 1963','B. 1975','C. 1980','D. 1991'], ans:1,
+    exp:'Economic Community of West African States was established in Lagos on 28 May 1975.' },
+  { id:85, section:'government', subj:'Government', tag:'tag-social',
+    q:'Which of the following is an advantage of a written constitution?',
+    opts:['A. It is easy to amend','B. It provides a clear, definite set of rules','C. It is flexible','D. It depends on conventions'], ans:1,
+    exp:'A written constitution provides clarity, certainty, and a definite reference point for governance.' },
+
+  // ======== ECONOMICS (5 questions) ========
+  { id:86, section:'economics', subj:'Economics', tag:'tag-social',
+    q:'The law of demand states that, all other things equal:',
+    opts:['A. As price rises, demand rises','B. As price rises, demand falls','C. Supply and demand are equal','D. Demand determines supply'], ans:1,
+    exp:'Law of Demand: there is an inverse relationship between price and quantity demanded.' },
+  { id:87, section:'economics', subj:'Economics', tag:'tag-social',
+    q:'GDP stands for:',
+    opts:['A. Gross Domestic Poverty','B. Gross Domestic Product','C. General Domestic Production','D. Gross Development Plan'], ans:1,
+    exp:'GDP (Gross Domestic Product) is the total monetary value of all goods and services produced in a country in a given period.' },
+  { id:88, section:'economics', subj:'Economics', tag:'tag-social',
+    q:'Inflation is best defined as:',
+    opts:['A. A rise in money supply','B. A sustained increase in the general price level','C. A fall in GDP','D. A budget surplus'], ans:1,
+    exp:'Inflation is a persistent, general rise in prices over time, reducing purchasing power.' },
+  { id:89, section:'economics', subj:'Economics', tag:'tag-social',
+    q:'Which of the following is an example of a free good?',
+    opts:['A. Water in a bottle','B. Land','C. Sunlight','D. Rice'], ans:2,
+    exp:'A free good is available in unlimited quantity at no cost — sunlight is a classic example.' },
+  { id:90, section:'economics', subj:'Economics', tag:'tag-social',
+    q:'The instrument used by government to control money supply is called:',
+    opts:['A. Fiscal policy','B. Monetary policy','C. Trade policy','D. Income policy'], ans:1,
+    exp:'Monetary policy (controlled by the central bank) regulates money supply and interest rates.' },
+
+  // ======== COMMERCE (5 questions) ========
+  { id:91, section:'commerce', subj:'Commerce', tag:'tag-social',
+    q:'A bill of lading is a document used in:',
+    opts:['A. Air transport','B. Sea/shipping transport','C. Road transport','D. Rail transport'], ans:1,
+    exp:'A bill of lading is a contract between a shipper and carrier for goods transported by sea.' },
+  { id:92, section:'commerce', subj:'Commerce', tag:'tag-social',
+    q:'The main function of a warehouse is:',
+    opts:['A. Manufacturing goods','B. Storing goods until needed','C. Distributing goods to consumers','D. Financing business operations'], ans:1,
+    exp:'Warehouses bridge the gap between production and consumption by storing goods until demand arises.' },
+  { id:93, section:'commerce', subj:'Commerce', tag:'tag-social',
+    q:'A cheque written for more than the balance in an account results in:',
+    opts:['A. A draft','B. An overdraft','C. A current account surplus','D. A promissory note'], ans:1,
+    exp:'Drawing a cheque for more than the available balance creates an overdraft.' },
+  { id:94, section:'commerce', subj:'Commerce', tag:'tag-social',
+    q:'Which type of insurance covers loss of goods in transit?',
+    opts:['A. Life insurance','B. Fire insurance','C. Marine insurance','D. Motor insurance'], ans:2,
+    exp:'Marine insurance covers cargo, ships, and goods transported by sea.' },
+  { id:95, section:'commerce', subj:'Commerce', tag:'tag-social',
+    q:'In commerce, the term "entrepreneur" refers to:',
+    opts:['A. A government official','B. A person who organises and bears risks of a business','C. A bank employee','D. A sole proprietor\'s employee'], ans:1,
+    exp:'An entrepreneur organises factors of production and takes on financial risk in pursuit of profit.' },
+
+  // ======== GEOGRAPHY (3 questions) ========
+  { id:96, section:'geog', subj:'Geography', tag:'tag-social',
+    q:'The longest river in Africa is:',
+    opts:['A. Congo River','B. Niger River','C. Nile River','D. Zambezi River'], ans:2,
+    exp:'The Nile (approximately 6,650 km) is the longest river in Africa and the world.' },
+  { id:97, section:'geog', subj:'Geography', tag:'tag-social',
+    q:'The greenhouse effect is caused mainly by:',
+    opts:['A. Deforestation only','B. Accumulation of gases like CO₂ in the atmosphere','C. Ocean currents','D. Increase in solar radiation'], ans:1,
+    exp:'Greenhouse gases (CO₂, CH₄, water vapour) trap heat in the atmosphere, causing warming.' },
+  { id:98, section:'geog', subj:'Geography', tag:'tag-social',
+    q:'Latitude lines run:',
+    opts:['A. North to South','B. East to West (parallel to the equator)','C. Diagonally across the globe','D. From pole to pole'], ans:1,
+    exp:'Lines of latitude run east–west and are parallel to the equator, measuring distance north or south.' },
+
+  // ======== CRS / IRS (2 questions) ========
+  { id:99, section:'crs', subj:'CRS / IRS', tag:'tag-arts',
+    q:'According to the Bible, Jesus performed his first miracle at:',
+    opts:['A. Bethlehem','B. Nazareth','C. Cana of Galilee','D. Jerusalem'], ans:2,
+    exp:'Jesus turned water into wine at a wedding in Cana of Galilee (John 2:1–11) — his first recorded miracle.' },
+  { id:100, section:'crs', subj:'CRS / IRS', tag:'tag-arts',
+    q:'In Islam, Zakat refers to:',
+    opts:['A. Daily prayers','B. Fasting during Ramadan','C. Obligatory almsgiving to the poor','D. Pilgrimage to Mecca'], ans:2,
+    exp:'Zakat is the third pillar of Islam — the compulsory giving of a portion of wealth to those in need.' },
+];
+
+// State
+let scores = { correct: 0, answered: 0 };
+let answered = {};
+
+function buildUI() {
+  const container = document.getElementById('qcontainer');
+  const sections = {};
+  qData.forEach(q => {
+    if (!sections[q.section]) sections[q.section] = [];
+    sections[q.section].push(q);
+  });
+  const sectionOrder = ['english','maths','physics','chemistry','biology','literature','government','economics','commerce','geog','crs'];
+  sectionOrder.forEach(secKey => {
+    if (!sections[secKey]) return;
+    const qs = sections[secKey];
+    const wrap = document.createElement('div');
+    wrap.className = 'subject-section visible';
+    wrap.dataset.section = secKey;
+    const title = qs[0].subj;
+    const tag = qs[0].tag;
+    wrap.innerHTML = `<div class="section-header"><span class="section-tag ${tag}">${title}</span><span class="section-title">${qs.length} Questions</span></div>`;
+    qs.forEach(q => {
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.id = `card-${q.id}`;
+      card.innerHTML = `
+        <div class="q-num">Q${String(q.id).padStart(3,'0')} · ${q.subj}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="options" id="opts-${q.id}">
+          ${q.opts.map((o,i)=>`<button class="option-btn" onclick="answer(${q.id},${i})">${o}</button>`).join('')}
+        </div>
+        <div class="result-badge" id="badge-${q.id}"></div>
+        <div class="explanation" id="exp-${q.id}"><strong>Explanation:</strong> ${q.exp}</div>
+      `;
+      wrap.appendChild(card);
+    });
+    container.appendChild(wrap);
+  });
+}
+
+function answer(qid, chosen) {
+  if (answered[qid] !== undefined) return;
+  answered[qid] = chosen;
+  const q = qData.find(x => x.id === qid);
+  const correct = q.ans;
+  const opts = document.querySelectorAll(`#opts-${qid} .option-btn`);
+  opts.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    if (i === chosen && chosen !== correct) btn.classList.add('wrong');
+  });
+  const card = document.getElementById(`card-${qid}`);
+  const badge = document.getElementById(`badge-${qid}`);
+  const exp = document.getElementById(`exp-${qid}`);
+  if (chosen === correct) {
+    card.classList.add('answered-correct');
+    badge.textContent = '✓ Correct';
+    badge.className = 'result-badge show correct-badge';
+    scores.correct++;
+  } else {
+    card.classList.add('answered-wrong');
+    badge.textContent = '✗ Wrong';
+    badge.className = 'result-badge show wrong-badge';
+  }
+  exp.classList.add('show');
+  scores.answered++;
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('answered-num').textContent = scores.answered;
+  document.getElementById('score-num').textContent = scores.correct;
+  const pct = scores.answered ? Math.round((scores.correct/scores.answered)*100) : 0;
+  document.getElementById('pct-num').textContent = pct + '%';
+  const prog = (scores.answered / qData.length) * 100;
+  document.getElementById('progress-bar').style.width = prog + '%';
+}
+
+function showSection(sec) {
+  document.querySelectorAll('.subject-section').forEach(el => {
+    if (sec === 'all') { el.classList.add('visible'); }
+    else { el.classList.toggle('visible', el.dataset.section === sec); }
+  });
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    const secs = ['all','english','maths','physics','chemistry','biology','literature','government','economics','commerce','geog','crs'];
+    btn.classList.toggle('active', secs[i] === sec);
+  });
+  const total = sec === 'all' ? qData.length : qData.filter(q=>q.section===sec).length;
+  document.getElementById('total-num').textContent = total;
+}
+
+buildUI();
+</script>
+</body>
+</html>
